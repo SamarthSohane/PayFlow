@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transactions – PayFlow</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">💳</div>
+      <div class="brand">Pay<span>Flow</span></div>
+      <div class="tagline">Mini PayPal Simulator</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html"        class="nav-link"><span class="icon">🏠</span> Home</a>
+      <a href="register.html"     class="nav-link"><span class="icon">👤</span> Register</a>
+      <a href="dashboard.html"    class="nav-link"><span class="icon">💸</span> Dashboard</a>
+      <a href="users.html"        class="nav-link"><span class="icon">👥</span> All Users</a>
+      <a href="transactions.html" class="nav-link active"><span class="icon">📋</span> Transactions</a>
+    </nav>
+    <div class="sidebar-footer">C++ CGI Backend · OOP Project</div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1>Transaction History</h1>
+        <p>Complete audit trail of all transfers. Powered by C++ static variables.</p>
+      </div>
+      <button class="btn btn-outline" onclick="loadTransactions()">↻ Refresh</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" style="max-width:900px;">
+      <div class="stat-card blue">
+        <div class="stat-label">Total Txns</div>
+        <div class="stat-value blue" id="stat-total">—</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Successful</div>
+        <div class="stat-value green" id="stat-success">—</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Failed</div>
+        <div class="stat-value purple" id="stat-failed">—</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Revenue (Fees)</div>
+        <div class="stat-value amber" id="stat-revenue">—</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Total Volume</div>
+        <div class="stat-value green" id="stat-volume">—</div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="f-all"    onclick="setFilter('all')">All</button>
+      <button class="btn btn-outline" id="f-success" onclick="setFilter('success')">✓ Success</button>
+      <button class="btn btn-outline" id="f-failed"  onclick="setFilter('failed')">✗ Failed</button>
+      <button class="btn btn-outline" id="f-cc"      onclick="setFilter('Credit Card')">💳 Credit Card</button>
+      <button class="btn btn-outline" id="f-upi"     onclick="setFilter('UPI')">📱 UPI</button>
+      <button class="btn btn-outline" id="f-crypto"  onclick="setFilter('Crypto')">🪙 Crypto</button>
+    </div>
+
+    <!-- Table -->
+    <div class="card fade-in" style="padding: 0; overflow: hidden;">
+      <div id="txn-container">
+        <div class="empty-state"><div class="empty-icon">⏳</div><p>Loading…</p></div>
+      </div>
+    </div>
+
+    <!-- OOP Panel -->
+    <div class="card mt-6 fade-in" style="animation-delay:0.2s; border-left:3px solid var(--warning);">
+      <div class="card-title"><span class="ct-icon">🎓</span> C++ OOP Concepts — Transaction &amp; PaymentMethod</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px,1fr));gap:14px;">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--warning);margin-bottom:6px;">Static Variables</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.6;">
+            <code>Transaction::totalTransactions</code> and
+            <code>::totalRevenue</code> are <code>inline static</code> — shared
+            across every instance, auto-updating on each new Transaction.
+          </div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--primary);margin-bottom:6px;">Abstract Class</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.6;">
+            <code>PaymentMethod</code> declares <code>calculateFee()</code> and
+            <code>processPayment()</code> as <em>pure virtual</em> — it cannot be
+            instantiated directly.
+          </div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--success);margin-bottom:6px;">Polymorphism</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.6;">
+            <code>PaymentMethod* pm = new CreditCard()</code> — a base-class
+            pointer dynamically dispatches to the correct subclass fee logic
+            at runtime.
+          </div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px;">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--purple);margin-bottom:6px;">Operator Overloading</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.6;">
+            <code>Transaction</code> overloads <code>operator&lt;&lt;</code>
+            as a <code>friend</code> function, letting the struct serialize
+            itself to the log file with a single stream expression.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const CGI = '/cgi-bin';
+  let allTxns = [];
+  let currentFilter = 'all';
+
+  function methodBadge(m) {
+    if (m === 'Credit Card') return `<span class="badge badge-blue">💳 CC</span>`;
+    if (m === 'UPI')         return `<span class="badge badge-amber">📱 UPI</span>`;
+    return `<span class="badge badge-purple">🪙 Crypto</span>`;
+  }
+  function statusBadge(s) {
+    return s === 'Success'
+      ? `<span class="badge badge-success">✓ Success</span>`
+      : `<span class="badge badge-danger">✗ Failed</span>`;
+  }
+
+  function setFilter(f) {
+    currentFilter = f;
+    // Update button styles
+    ['all','success','failed','Credit Card','UPI','Crypto'].forEach(k => {
+      const map = { all:'f-all', success:'f-success', failed:'f-failed',
+                    'Credit Card':'f-cc', UPI:'f-upi', Crypto:'f-crypto' };
+      const btn = document.getElementById(map[k]);
+      if (btn) btn.className = k === f ? 'btn btn-primary' : 'btn btn-outline';
+    });
+    renderTable();
+  }
+
+  function renderTable() {
+    const box = document.getElementById('txn-container');
+    let txns = [...allTxns].reverse(); // newest first
+
+    if (currentFilter === 'success')    txns = txns.filter(t => t.status === 'Success');
+    else if (currentFilter === 'failed')txns = txns.filter(t => t.status === 'Failed');
+    else if (['Credit Card','UPI','Crypto'].includes(currentFilter))
+      txns = txns.filter(t => t.method === currentFilter);
+
+    if (!txns.length) {
+      box.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>No transactions match this filter.</p></div>`;
+      return;
+    }
+
+    box.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Sender</th><th>Receiver</th>
+              <th>Amount</th><th>Fee</th><th>Method</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${txns.map((t, i) => `
+              <tr>
+                <td style="color:var(--text-muted);font-size:0.8rem;">${txns.length - i}</td>
+                <td style="font-weight:600;color:var(--text);">${t.sender}</td>
+                <td style="color:var(--text-dim);">${t.receiver}</td>
+                <td class="mono">₹${t.amount.toFixed(2)}</td>
+                <td class="mono" style="color:${t.fee > 0 ? 'var(--warning)' : 'var(--text-muted)'};">
+                  ${t.fee > 0 ? '₹' + t.fee.toFixed(2) : '—'}
+                </td>
+                <td>${methodBadge(t.method)}</td>
+                <td>${statusBadge(t.status)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:14px 20px;font-size:0.78rem;color:var(--text-muted);border-top:1px solid var(--border);">
+        Showing ${txns.length} transaction${txns.length !== 1 ? 's' : ''}
+      </div>`;
+  }
+
+  async function loadTransactions() {
+    document.getElementById('txn-container').innerHTML =
+      `<div class="empty-state"><div class="empty-icon">⏳</div><p>Loading…</p></div>`;
+    try {
+      const res  = await fetch(`${CGI}/get_transactions.cgi`);
+      const data = await res.json();
+      allTxns = data.transactions;
+
+      document.getElementById('stat-total').textContent   = data.total;
+      document.getElementById('stat-success').textContent = data.successful;
+      document.getElementById('stat-failed').textContent  = data.failed;
+      document.getElementById('stat-revenue').textContent = '₹' + (data.totalRevenue || 0).toFixed(2);
+      document.getElementById('stat-volume').textContent  = '₹' + (data.totalVolume || 0).toFixed(2);
+
+      renderTable();
+    } catch(e) {
+      document.getElementById('txn-container').innerHTML =
+        `<div class="empty-state"><p style="color:var(--danger)">⚠️ Could not load transactions.</p></div>`;
+    }
+  }
+
+  loadTransactions();
+</script>
+</body>
+</html>

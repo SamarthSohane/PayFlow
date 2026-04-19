@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayFlow – Mini PayPal Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { overflow-x: hidden; }
+
+    /* Full-screen hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated background grid */
+    .hero::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glowing orb */
+    .orb {
+      position: fixed;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59,130,246,0.12);
+      border: 1px solid rgba(59,130,246,0.25);
+      border-radius: 50px;
+      padding: 6px 16px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #60a5fa;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeUp 0.5s ease 0.1s both;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 22px;
+      animation: fadeUp 0.5s ease 0.2s both;
+    }
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto 36px;
+      line-height: 1.75;
+      animation: fadeUp 0.5s ease 0.3s both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 0.5s ease 0.4s both;
+    }
+
+    .btn-hero {
+      padding: 14px 32px;
+      font-size: 1rem;
+      border-radius: 10px;
+    }
+
+    /* Feature cards */
+    .features {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      max-width: 700px;
+      width: 100%;
+      margin-top: 64px;
+      animation: fadeUp 0.5s ease 0.5s both;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      text-align: left;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(59,130,246,0.4);
+    }
+    .feature-icon {
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+    .feature-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .feature-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* OOP tag pills */
+    .oop-tags {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 40px;
+      animation: fadeUp 0.5s ease 0.6s both;
+    }
+    .oop-tag {
+      background: rgba(139,92,246,0.1);
+      border: 1px solid rgba(139,92,246,0.25);
+      color: #a78bfa;
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    /* Nav bar at top */
+    .topnav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(6,13,26,0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav-brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .topnav-brand span { color: var(--primary); }
+    .topnav-links {
+      display: flex;
+      gap: 8px;
+    }
+    .topnav-links a {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      transition: all 0.15s;
+    }
+    .topnav-links a:hover {
+      background: var(--card);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Nav -->
+  <nav class="topnav">
+    <div class="topnav-brand">Pay<span>Flow</span></div>
+    <div class="topnav-links">
+      <a href="register.html">Register</a>
+      <a href="users.html">Users</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="transactions.html">Transactions</a>
+    </div>
+  </nav>
+
+  <!-- Background effects -->
+  <div class="orb"></div>
+
+  <!-- Hero -->
+  <section class="hero" style="padding-top: 100px;">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <div class="dot"></div>
+        C++ CGI Backend &nbsp;·&nbsp; OOP Showcase
+      </div>
+
+      <h1>
+        Digital Payments,<br>
+        <span class="gradient-text">Simulated in C++</span>
+      </h1>
+
+      <p>
+        A full-stack Mini PayPal built with a pure C++ CGI backend and a
+        modern web frontend. Supports Credit Card, UPI &amp; Crypto transfers
+        with live fee calculation.
+      </p>
+
+      <div class="hero-cta">
+        <a href="register.html" class="btn btn-primary btn-hero">
+          🚀 Create Account
+        </a>
+        <a href="dashboard.html" class="btn btn-outline btn-hero">
+          💳 Go to Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Feature cards -->
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <div class="feature-title">3 Payment Methods</div>
+        <div class="feature-desc">Credit Card (2%), UPI (0%), Crypto (1.5%)</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <div class="feature-title">Real Transfers</div>
+        <div class="feature-desc">Live balance updates with fee deduction</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Transaction History</div>
+        <div class="feature-desc">Full audit trail with revenue stats</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💾</div>
+        <div class="feature-title">Data Persistence</div>
+        <div class="feature-desc">Users &amp; transactions saved to flat files</div>
+      </div>
+    </div>
+
+    <!-- OOP concepts -->
+    <div class="oop-tags">
+      <span class="oop-tag">Abstract Class</span>
+      <span class="oop-tag">Inheritance</span>
+      <span class="oop-tag">Polymorphism</span>
+      <span class="oop-tag">Encapsulation</span>
+      <span class="oop-tag">Static Variables</span>
+      <span class="oop-tag">Operator Overloading</span>
+      <span class="oop-tag">Friend Functions</span>
+      <span class="oop-tag">Copy Constructor</span>
+      <span class="oop-tag">File I/O</span>
+    </div>
+  </section>
+
+</body>
+</html>

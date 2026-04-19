@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – PayFlow</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">💳</div>
+      <div class="brand">Pay<span>Flow</span></div>
+      <div class="tagline">Mini PayPal Simulator</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html"        class="nav-link"><span class="icon">🏠</span> Home</a>
+      <a href="register.html"     class="nav-link"><span class="icon">👤</span> Register</a>
+      <a href="dashboard.html"    class="nav-link active"><span class="icon">💸</span> Dashboard</a>
+      <a href="users.html"        class="nav-link"><span class="icon">👥</span> All Users</a>
+      <a href="transactions.html" class="nav-link"><span class="icon">📋</span> Transactions</a>
+    </nav>
+    <div class="sidebar-footer">C++ CGI Backend · OOP Project</div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Add funds to a wallet or send money between users.</p>
+    </div>
+
+    <!-- Stats row (live) -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card blue">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value blue" id="stat-users">—</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Wallet Value</div>
+        <div class="stat-value green" id="stat-wallet">—</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Transactions</div>
+        <div class="stat-value amber" id="stat-txn">—</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Revenue (Fees)</div>
+        <div class="stat-value purple" id="stat-revenue">—</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="max-width:960px;">
+
+      <!-- ── Add Money ── -->
+      <div class="card fade-in">
+        <div class="card-title"><span class="ct-icon">💰</span> Add Money</div>
+
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input id="add-user" class="form-input" type="text" placeholder="Enter username" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount (₹)</label>
+          <input id="add-amount" class="form-input" type="number" placeholder="e.g. 1000" min="1" max="1000000" />
+        </div>
+
+        <div id="add-alert" class="alert"></div>
+
+        <button class="btn btn-primary btn-full mt-4" onclick="addMoney()">
+          <span id="add-btn-text">Add Money</span>
+          <div id="add-spinner" class="spinner"></div>
+        </button>
+
+        <hr class="divider" />
+        <div style="font-size:0.78rem;color:var(--text-muted);background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;">
+          <strong style="color:var(--primary);">C++ OOP:</strong>
+          Calls <code style="color:var(--warning);">User::deposit()</code> on the backend.
+          Data saved via <code>operator&lt;&lt;</code> overload to <code>users.txt</code>.
+        </div>
+      </div>
+
+      <!-- ── Send Money ── -->
+      <div class="card fade-in" style="animation-delay:0.1s">
+        <div class="card-title"><span class="ct-icon">📤</span> Send Money</div>
+
+        <div class="form-group">
+          <label class="form-label">Sender</label>
+          <input id="send-from" class="form-input" type="text" placeholder="Sender username" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Receiver</label>
+          <input id="send-to" class="form-input" type="text" placeholder="Receiver username" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount (₹)</label>
+          <input id="send-amount" class="form-input" type="number" placeholder="e.g. 500" min="1" oninput="updateFeePreview()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Payment Method</label>
+          <select id="send-method" class="form-select" onchange="updateFeePreview()">
+            <option value="">— Select Method —</option>
+            <option value="creditcard">💳 Credit Card (2% fee)</option>
+            <option value="upi">📱 UPI (0% fee)</option>
+            <option value="crypto">🪙 Crypto (1.5% fee)</option>
+          </select>
+        </div>
+
+        <!-- Live fee preview -->
+        <div id="fee-box" class="fee-box">
+          <div class="fee-row">
+            <span>Amount</span>
+            <span class="mono" id="fp-amount">₹0.00</span>
+          </div>
+          <div class="fee-row">
+            <span>Fee (<span id="fp-method-name">—</span>)</span>
+            <span class="mono" id="fp-fee">₹0.00</span>
+          </div>
+          <div class="fee-row total">
+            <span>Total Deducted</span>
+            <span class="mono" id="fp-total">₹0.00</span>
+          </div>
+        </div>
+
+        <div id="send-alert" class="alert"></div>
+
+        <button class="btn btn-primary btn-full mt-4" onclick="sendMoney()">
+          <span id="send-btn-text">Send Money</span>
+          <div id="send-spinner" class="spinner"></div>
+        </button>
+
+        <hr class="divider" />
+        <div style="font-size:0.78rem;color:var(--text-muted);background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;">
+          <strong style="color:var(--primary);">C++ OOP:</strong>
+          <strong style="color:var(--warning);">Polymorphism</strong> — fee is calculated by calling
+          <code>pm→calculateFee()</code> on a <code>PaymentMethod*</code> base pointer
+          pointing to <code>CreditCard</code>, <code>UPI</code>, or <code>Crypto</code>.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Recent transactions on dashboard -->
+    <div class="card mt-6 fade-in" style="max-width:960px; animation-delay:0.2s">
+      <div class="card-title">
+        <span class="ct-icon">🕒</span> Recent Transactions
+        <a href="transactions.html" style="margin-left:auto;font-size:0.8rem;font-weight:600;">View All →</a>
+      </div>
+      <div id="recent-txns">
+        <div class="empty-state"><div class="empty-icon">📋</div><p>No transactions yet.</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const CGI = '/cgi-bin';
+  const FEES = { creditcard: 0.02, upi: 0, crypto: 0.015 };
+  const NAMES = { creditcard: 'Credit Card', upi: 'UPI', crypto: 'Crypto' };
+
+  // ── Live fee preview ──────────────────────────────────
+  function updateFeePreview() {
+    const amount = parseFloat(document.getElementById('send-amount').value) || 0;
+    const method = document.getElementById('send-method').value;
+    const feeBox = document.getElementById('fee-box');
+
+    if (!amount || !method) { feeBox.classList.remove('show'); return; }
+
+    const fee   = amount * (FEES[method] || 0);
+    const total = amount + fee;
+
+    document.getElementById('fp-amount').textContent      = '₹' + amount.toFixed(2);
+    document.getElementById('fp-fee').textContent         = '₹' + fee.toFixed(2);
+    document.getElementById('fp-total').textContent       = '₹' + total.toFixed(2);
+    document.getElementById('fp-method-name').textContent = NAMES[method];
+    feeBox.classList.add('show');
+  }
+
+  // ── Add Money ─────────────────────────────────────────
+  async function addMoney() {
+    const username = document.getElementById('add-user').value.trim();
+    const amount   = document.getElementById('add-amount').value.trim();
+
+    if (!username || !amount) { showAlert('add-alert', 'danger', 'All fields required.'); return; }
+    if (parseFloat(amount) <= 0) { showAlert('add-alert', 'danger', 'Amount must be positive.'); return; }
+
+    setLoading('add', true);
+    try {
+      const res  = await fetch(`${CGI}/add_money.cgi`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ username, amount })
+      });
+      const data = await res.json();
+      showAlert('add-alert', data.success ? 'success' : 'danger',
+        (data.success ? '✅ ' : '❌ ') + data.message);
+      if (data.success) {
+        document.getElementById('add-user').value = '';
+        document.getElementById('add-amount').value = '';
+        refreshStats();
+      }
+    } catch(e) {
+      showAlert('add-alert', 'danger', '⚠️ Server error. Is CGI running?');
+    } finally { setLoading('add', false); }
+  }
+
+  // ── Send Money ────────────────────────────────────────
+  async function sendMoney() {
+    const sender   = document.getElementById('send-from').value.trim();
+    const receiver = document.getElementById('send-to').value.trim();
+    const amount   = document.getElementById('send-amount').value.trim();
+    const method   = document.getElementById('send-method').value;
+
+    if (!sender || !receiver || !amount || !method) {
+      showAlert('send-alert', 'danger', 'All fields are required.'); return;
+    }
+
+    setLoading('send', true);
+    try {
+      const res  = await fetch(`${CGI}/send_money.cgi`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ sender, receiver, amount, method })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showAlert('send-alert', 'success',
+          `✅ Sent ₹${parseFloat(data.amount).toFixed(2)} via ${data.method}. ` +
+          `Fee: ₹${parseFloat(data.fee).toFixed(2)}. Your balance: ₹${parseFloat(data.senderBalance).toFixed(2)}`);
+        document.getElementById('send-from').value = '';
+        document.getElementById('send-to').value   = '';
+        document.getElementById('send-amount').value = '';
+        document.getElementById('send-method').value = '';
+        document.getElementById('fee-box').classList.remove('show');
+        refreshStats();
+        loadRecentTxns();
+      } else {
+        showAlert('send-alert', 'danger', '❌ ' + data.message);
+      }
+    } catch(e) {
+      showAlert('send-alert', 'danger', '⚠️ Server error. Is CGI running?');
+    } finally { setLoading('send', false); }
+  }
+
+  // ── Helpers ───────────────────────────────────────────
+  function showAlert(id, type, msg) {
+    const el = document.getElementById(id);
+    el.className = `alert alert-${type} show`;
+    el.textContent = msg;
+    setTimeout(() => el.classList.remove('show'), 6000);
+  }
+
+  function setLoading(prefix, on) {
+    document.getElementById(`${prefix}-btn-text`).textContent = on ? 'Processing…' : (prefix === 'add' ? 'Add Money' : 'Send Money');
+    const s = document.getElementById(`${prefix}-spinner`);
+    on ? s.classList.add('show') : s.classList.remove('show');
+  }
+
+  async function refreshStats() {
+    try {
+      const [uRes, tRes] = await Promise.all([
+        fetch(`${CGI}/get_users.cgi`),
+        fetch(`${CGI}/get_transactions.cgi`)
+      ]);
+      const uData = await uRes.json();
+      const tData = await tRes.json();
+      document.getElementById('stat-users').textContent   = uData.count;
+      document.getElementById('stat-wallet').textContent  = '₹' + (uData.totalWalletValue || 0).toFixed(2);
+      document.getElementById('stat-txn').textContent     = tData.total;
+      document.getElementById('stat-revenue').textContent = '₹' + (tData.totalRevenue || 0).toFixed(2);
+    } catch(e) {}
+  }
+
+  async function loadRecentTxns() {
+    const box = document.getElementById('recent-txns');
+    try {
+      const res  = await fetch(`${CGI}/get_transactions.cgi`);
+      const data = await res.json();
+      const txns = data.transactions.slice().reverse().slice(0, 5);
+      if (!txns.length) {
+        box.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>No transactions yet.</p></div>`;
+        return;
+      }
+      const statusBadge = s => s === 'Success'
+        ? `<span class="badge badge-success">✓ Success</span>`
+        : `<span class="badge badge-danger">✗ Failed</span>`;
+      const methodBadge = m => {
+        if (m === 'Credit Card') return `<span class="badge badge-blue">💳 CC</span>`;
+        if (m === 'UPI')         return `<span class="badge badge-amber">📱 UPI</span>`;
+        return `<span class="badge badge-purple">🪙 Crypto</span>`;
+      };
+      box.innerHTML = `
+        <div class="table-wrap"><table>
+          <thead><tr><th>From</th><th>To</th><th>Amount</th><th>Fee</th><th>Method</th><th>Status</th></tr></thead>
+          <tbody>${txns.map(t => `<tr>
+            <td style="font-weight:600;color:var(--text)">${t.sender}</td>
+            <td style="color:var(--text-dim)">${t.receiver}</td>
+            <td class="mono">₹${t.amount.toFixed(2)}</td>
+            <td class="mono" style="color:var(--warning)">₹${t.fee.toFixed(2)}</td>
+            <td>${methodBadge(t.method)}</td>
+            <td>${statusBadge(t.status)}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+    } catch(e) {}
+  }
+
+  refreshStats();
+  loadRecentTxns();
+</script>
+</body>
+</html>

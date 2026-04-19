@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – PayFlow</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">💳</div>
+      <div class="brand">Pay<span>Flow</span></div>
+      <div class="tagline">Mini PayPal Simulator</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html"        class="nav-link"><span class="icon">🏠</span> Home</a>
+      <a href="register.html"     class="nav-link active"><span class="icon">👤</span> Register</a>
+      <a href="dashboard.html"    class="nav-link"><span class="icon">💸</span> Dashboard</a>
+      <a href="users.html"        class="nav-link"><span class="icon">👥</span> All Users</a>
+      <a href="transactions.html" class="nav-link"><span class="icon">📋</span> Transactions</a>
+    </nav>
+    <div class="sidebar-footer">C++ CGI Backend · OOP Project</div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+    <div class="page-header">
+      <h1>Register Account</h1>
+      <p>Create a new PayFlow wallet. Each user starts with ₹0 balance.</p>
+    </div>
+
+    <div class="grid-2" style="max-width: 860px;">
+
+      <!-- Register Form -->
+      <div class="card fade-in">
+        <div class="card-title">
+          <span class="ct-icon">📝</span> Create New User
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input
+            id="username"
+            class="form-input"
+            type="text"
+            placeholder="e.g. alice123"
+            maxlength="30"
+            autocomplete="off"
+          />
+        </div>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="mt-4">
+          <button class="btn btn-primary btn-full" onclick="registerUser()">
+            <span id="btn-text">Create Account</span>
+            <div id="spinner" class="spinner"></div>
+          </button>
+        </div>
+
+        <hr class="divider" />
+        <p style="font-size:0.82rem; color:var(--text-muted);">
+          After registering, head to the <a href="dashboard.html">Dashboard</a>
+          to add money and send transfers.
+        </p>
+      </div>
+
+      <!-- How it works -->
+      <div class="card fade-in" style="animation-delay:0.1s">
+        <div class="card-title">
+          <span class="ct-icon">⚙️</span> How It Works
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; gap:14px; align-items:flex-start;">
+            <div style="width:28px;height:28px;border-radius:50%;background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;color:var(--primary);flex-shrink:0;">1</div>
+            <div>
+              <div style="font-size:0.88rem;font-weight:600;color:var(--text);">Register</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Create your wallet account</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:14px; align-items:flex-start;">
+            <div style="width:28px;height:28px;border-radius:50%;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;color:var(--success);flex-shrink:0;">2</div>
+            <div>
+              <div style="font-size:0.88rem;font-weight:600;color:var(--text);">Add Money</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Deposit funds into your wallet</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:14px; align-items:flex-start;">
+            <div style="width:28px;height:28px;border-radius:50%;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;color:var(--warning);flex-shrink:0;">3</div>
+            <div>
+              <div style="font-size:0.88rem;font-weight:600;color:var(--text);">Send Money</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Transfer to any user instantly</div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider" />
+        <div class="card-title" style="margin-bottom:14px;">
+          <span class="ct-icon">💡</span> C++ Concept Used Here
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px 16px;font-size:0.8rem;color:var(--text-dim);line-height:1.7;">
+          <strong style="color:var(--primary);">Encapsulation</strong> — The
+          <code style="color:var(--warning);">User</code> class encapsulates
+          <code>username</code> and <code>balance</code> with a
+          <code>deposit()</code> method, hiding internal balance updates.<br><br>
+          <strong style="color:var(--primary);">File I/O</strong> — User data is
+          persisted to <code>data/users.txt</code> using C++ <code>ofstream</code>
+          and operator overloading (<code>&lt;&lt;</code>).
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Recent users preview -->
+    <div class="card mt-6 fade-in" style="max-width:860px; animation-delay:0.2s">
+      <div class="card-title">
+        <span class="ct-icon">👥</span> Registered Users
+        <button onclick="loadUsers()" style="margin-left:auto;background:none;border:none;color:var(--primary);cursor:pointer;font-size:0.8rem;font-weight:600;">↻ Refresh</button>
+      </div>
+      <div id="users-preview">
+        <div class="empty-state">
+          <div class="empty-icon">👤</div>
+          <p>Loading users…</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const CGI = '/cgi-bin';
+
+  async function registerUser() {
+    const username = document.getElementById('username').value.trim();
+    const alert    = document.getElementById('alert');
+    const btnText  = document.getElementById('btn-text');
+    const spinner  = document.getElementById('spinner');
+
+    showAlert('', '');
+    if (!username) { showAlert('danger', 'Please enter a username.'); return; }
+    if (username.length < 3) { showAlert('danger', 'Username must be at least 3 characters.'); return; }
+
+    btnText.textContent = 'Creating…';
+    spinner.classList.add('show');
+
+    try {
+      const res  = await fetch(`${CGI}/create_user.cgi`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ username })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showAlert('success', `✅ ${data.message}`);
+        document.getElementById('username').value = '';
+        loadUsers();
+      } else {
+        showAlert('danger', `❌ ${data.message}`);
+      }
+    } catch (e) {
+      showAlert('danger', '⚠️ Could not reach server. Is the CGI server running?');
+    } finally {
+      btnText.textContent = 'Create Account';
+      spinner.classList.remove('show');
+    }
+  }
+
+  function showAlert(type, msg) {
+    const el = document.getElementById('alert');
+    el.className = `alert${type ? ' alert-'+type+' show' : ''}`;
+    el.textContent = msg;
+  }
+
+  async function loadUsers() {
+    const box = document.getElementById('users-preview');
+    try {
+      const res  = await fetch(`${CGI}/get_users.cgi`);
+      const data = await res.json();
+
+      if (!data.users.length) {
+        box.innerHTML = `<div class="empty-state"><div class="empty-icon">👤</div><p>No users yet. Be the first!</p></div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Username</th><th>Balance</th></tr></thead>
+            <tbody>${data.users.map((u,i) => `
+              <tr>
+                <td style="color:var(--text-muted)">${i+1}</td>
+                <td style="font-weight:600;color:var(--text)">${u.username}</td>
+                <td class="mono" style="color:var(--success)">₹${u.balance.toFixed(2)}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } catch(e) {
+      box.innerHTML = `<div class="empty-state"><p style="color:var(--danger)">⚠️ Could not load users.</p></div>`;
+    }
+  }
+
+  // Allow Enter key to submit
+  document.getElementById('username').addEventListener('keydown', e => {
+    if (e.key === 'Enter') registerUser();
+  });
+
+  loadUsers();
+</script>
+</body>
+</html>
